@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enviar Foto Profissional | Allana Souza QA</title>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 500px;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.8rem;
+      color: #111827;
+    }
+    p {
+      color: #475569;
+      line-height: 1.6;
+    }
+    .upload-area {
+      border: 2px dashed #2563eb;
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 200ms ease;
+      margin: 24px 0;
+      background: rgba(37, 99, 235, 0.02);
+    }
+    .upload-area:hover {
+      background: rgba(37, 99, 235, 0.08);
+      border-color: #1d4ed8;
+    }
+    .upload-area.dragover {
+      background: rgba(37, 99, 235, 0.15);
+      border-color: #1d4ed8;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .upload-text {
+      color: #2563eb;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .upload-hint {
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+    button {
+      width: 100%;
+      padding: 14px 24px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 200ms ease;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+    button:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .preview {
+      margin-top: 24px;
+      text-align: center;
+    }
+    .preview img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.1);
+    }
+    .success {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 20px;
+      text-align: center;
+    }
+    .error {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Enviar Foto Profissional</h1>
+    <p>Faça upload da sua foto profissional para que apareça no site. A imagem será salva como <code>profile.jpg</code>.</p>
+    
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-text">📸 Clique ou arraste a imagem aqui</div>
+      <div class="upload-hint">Formatos aceitos: JPG, PNG, WebP (máx. 5MB)</div>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+    </div>
+    
+    <div class="preview" id="preview"></div>
+    <button id="uploadBtn" disabled>Enviar Foto</button>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const preview = document.getElementById('preview');
+    const message = document.getElementById('message');
+    let selectedFile = null;
+
+    // Click to upload
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function handleFiles(files) {
+      if (files.length === 0) return;
+      
+      const file = files[0];
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        showError('Por favor, selecione um arquivo de imagem válido.');
+        return;
+      }
+
+      // Validate file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        showError('O arquivo é muito grande. Máximo 5MB.');
+        return;
+      }
+
+      selectedFile = file;
+      showPreview(file);
+      uploadBtn.disabled = false;
+      message.innerHTML = '';
+    }
+
+    function showPreview(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        preview.innerHTML = `<img src="${e.target.result}" alt="Preview" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    uploadBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = 'Enviando...';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        const response = await fetch('/upload', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (response.ok) {
+          showSuccess('Foto enviada com sucesso! Atualize o site para ver as alterações.');
+          uploadBtn.textContent = 'Enviar Foto';
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 2000);
+        } else {
+          showError('Erro ao enviar. Tente novamente.');
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = 'Enviar Foto';
+        }
+      } catch (err) {
+        showError('Erro ao enviar: ' + err.message);
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Enviar Foto';
+      }
+    });
+
+    function showSuccess(text) {
+      message.innerHTML = `<div class="success">${text}</div>`;
+    }
+
+    function showError(text) {
+      message.innerHTML = `<div class="error">${text}</div>`;
+    }
+  </script>
+</body>
+</html>

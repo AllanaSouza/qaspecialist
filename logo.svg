@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f766e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#14b8a6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Outer hexagon frame -->
+  <path d="M 100 30 L 150 65 L 150 135 L 100 170 L 50 135 L 50 65 Z" 
+        fill="none" stroke="#1f2937" stroke-width="8" stroke-linejoin="round"/>
+  
+  <!-- Inner hexagon with gradient -->
+  <path d="M 100 50 L 140 75 L 140 125 L 100 150 L 60 125 L 60 75 Z" 
+        fill="url(#logoGrad)" stroke="none"/>
+  
+  <!-- Checkmark -->
+  <g transform="translate(100, 100)">
+    <!-- First check line -->
+    <line x1="-20" y1="0" x2="-8" y2="12" 
+          stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Second check line -->
+    <line x1="-8" y1="12" x2="20" y2="-15" 
+          stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  
+  <!-- Arrow up (quality improvement indicator) -->
+  <g transform="translate(140, 60)">
+    <line x1="0" y1="15" x2="0" y2="-5" 
+          stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="0,-5 -4,3 4,3" fill="#0f766e"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "name": "allana-souza-qa-site",
+  "version": "1.0.0",
+  "description": "One-page QA portfolio site for Allana Souza with local static server.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "https": "node server.js --https",
+    "dev": "live-server --watch=./ --open=index.html --port=3000"
+  },
+  "dependencies": {
+    "selfsigned": "^5.5.0"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "author": "Allana Souza",
+  "license": "MIT"
+}
